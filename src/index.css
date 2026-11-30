@@ -1,9 +1,9 @@
 @import "tailwindcss";
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap");
-
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap");
 @theme {
   /* general colors */
-  --color-dark: #23481f;
+  --color-dark: #1e3a2c;
+  --color-dark-hover: #315b3d;
   --color-main: #42873a;
   --color-light-green: #6abb61;
   --color-muted: #a5d6a0;
@@ -14,4 +14,12 @@
   --color-light-gray: #c5c5c5;
 
   --font-body: DM Sans;
+  --font-title: Cormorant Garamond;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
