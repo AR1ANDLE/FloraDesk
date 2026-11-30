@@ -4,7 +4,7 @@
   /* general colors */
   --color-dark: #1e3a2c;
   --color-dark-hover: #315b3d;
-  --color-main: #42873a;
+  --color-main: #3d6c48;
   --color-light-green: #6abb61;
   --color-muted: #a5d6a0;
   --color-light: #e1f1df;
@@ -12,7 +12,7 @@
   --color-gray: #777777;
   --color-soft-gray: #9e9e9e;
   --color-light-gray: #c5c5c5;
-
+  --color-text: #20251f;
   --font-body: DM Sans;
   --font-title: Cormorant Garamond;
 }
