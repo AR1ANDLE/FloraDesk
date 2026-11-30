@@ -1,7 +1,8 @@
 @import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap");
 
 @theme {
-    // general colors
+  /* general colors */
   --color-dark: #23481f;
   --color-main: #42873a;
   --color-light-green: #6abb61;
@@ -11,4 +12,6 @@
   --color-gray: #777777;
   --color-soft-gray: #9e9e9e;
   --color-light-gray: #c5c5c5;
+
+  --font-body: DM Sans;
 }
