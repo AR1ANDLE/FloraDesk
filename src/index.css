@@ -17,6 +17,10 @@
   --font-title: Cormorant Garamond;
 }
 
+button {
+  @apply cursor-pointer;
+}
+
 #root {
   display: flex;
   flex-direction: column;

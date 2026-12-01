@@ -1,9 +1,29 @@
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export default function ProductSection() {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(9);
   const [plants, setPlants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const start = (currentPage - 1) * itemsPerPage;
+  const end = start + itemsPerPage;
+  const currentItems = plants.slice(start, end);
+  const totalPages = Math.ceil(plants.length / itemsPerPage);
+
+  function goToNextPage() {
+    setCurrentPage((prevPage) => prevPage + 1);
+  }
+
+  function goToPrevPage() {
+    setCurrentPage((prevPage) => prevPage - 1);
+  }
+
+  function goToSpecificPage(pageNumber) {
+    setCurrentPage(pageNumber);
+  }
 
   useEffect(() => {
     async function getPlants() {
@@ -140,11 +160,51 @@ export default function ProductSection() {
               </p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-                {plants.map((plant) => (
+                {currentItems.map((plant) => (
                   <Card key={plant.id} plant={plant} />
                 ))}
               </div>
             )}
+            <nav className="flex items-center justify-center gap-2 font-body text-text mt-10">
+              <button
+                onClick={goToPrevPage}
+                disabled={currentPage === 1}
+                aria-label="Next page"
+                className="flex cursor-pointer h-10 items-center gap-1 rounded-full bg-main px-4 text-sm font-medium text-white
+                   disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
+              >
+                <ArrowLeft size={18} />
+                Previous
+              </button>
+
+              <div className="flex items-center gap-1 rounded-full bg-black/5 p-1">
+                {Array.from({ length: totalPages }, (_, i) => {
+                  const page = i + 1;
+                  const isActive = page === currentPage;
+
+                  return (
+                    <button
+                      key={page}
+                      onClick={() => goToSpecificPage(page)}
+                      className={`h-8 min-w-8 rounded-full px-3 text-sm font-medium transition
+                    ${isActive ? "bg-main text-white shadow" : "hover:bg-black/10"}`}
+                    >
+                      {page}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                onClick={goToNextPage}
+                disabled={currentPage === totalPages}
+                className="flex h-10 items-center gap-1 rounded-full bg-main px-4 text-sm font-medium text-white
+               disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
+              >
+                Next
+                <ArrowRight size={18} />
+              </button>
+            </nav>
           </div>
         </div>
       </div>
