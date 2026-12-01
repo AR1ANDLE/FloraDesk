@@ -1,21 +1,43 @@
-import { useState } from "react";
-import { fetchWeather, getCoordination, useCities } from "../services/weather";
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
+import heroImg from "../assets/hero.png";
+import {
+  fetchWeather,
+  getCoordination,
+  useCities,
+  weatherCodes,
+} from "../services/weather";
+import { getWeatherIcon } from "../helpers/weatherIcons";
 
 export default function WeatherSection() {
-  const { cities = [] } = useCities();
-  const [city, setCity] = useState("agadir");
+  const { cities } = useCities();
+  const [city, setCity] = useState("Rabat");
+  const [weather, setWeather] = useState(null);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    async function load() {
-      const { longitude, latitude } = await getCoordination(city);
-      const weather = await fetchWeather(longitude, latitude);
-      console.log(weather);
-    }
-    load();
-  });
+    let cancelled = false;
 
-  const names = [...cities]
+    async function loadWeather() {
+      try {
+        setError(null);
+        const { latitude, longitude } = await getCoordination(city);
+        const { temp, code } = await fetchWeather(latitude, longitude);
+        if (!cancelled) setWeather({ temp, ...weatherCodes(code) });
+      } catch {
+        if (!cancelled) {
+          setWeather(null);
+          setError("Ville introuvable");
+        }
+      }
+    }
+
+    loadWeather();
+    return () => {
+      cancelled = true;
+    };
+  }, [city]);
+
+  const names = cities
     .map((item) => item.names.fr)
     .sort((a, b) => a.localeCompare(b));
 
@@ -24,47 +46,58 @@ export default function WeatherSection() {
       className="w-full flex justify-between items-center px-14 h-100 gap-5"
       id="weather"
     >
-      <WeatherWidget city={city} onCityChange={setCity} names={names} />
+      <WeatherWidget
+        city={city}
+        onCityChange={setCity}
+        names={names}
+        weather={weather}
+        error={error}
+      />
       <WeatherQuote />
     </section>
   );
 }
 
-function WeatherWidget({ city, onCityChange, names }) {
+function WeatherWidget({ city, onCityChange, names, weather, error }) {
   const [query, setQuery] = useState(city);
 
   function handleChange(e) {
-    getCoordination(e.target.value);
     const value = e.target.value;
     setQuery(value);
-
     const match = names.find(
       (n) => n.toLowerCase() === value.trim().toLowerCase(),
     );
     if (match) onCityChange(match);
   }
 
-  function handleBlur() {
-    setQuery(city);
-  }
-
   return (
     <div className="w-8/12 h-11/12 bg-white rounded-2xl relative isolate overflow-hidden">
       <img
-        src="/src/assets/weather.png"
+        src={heroImg}
         className="absolute inset-0 w-full h-full object-cover blur-[2px] scale-150"
         alt=""
       />
       <div className="absolute inset-0 bg-black/40" />
 
       <div className="relative z-10 flex flex-col justify-center items-start h-full px-8 sm:px-14 gap-4">
-        <div className="bg-gray w-9/12 h-6/12"></div>
+        {error && <p className="text-white">{error}</p>}
+        {weather && (
+          <div className="text-white flex items-center gap-4">
+            <img
+              src={getWeatherIcon(weather.img)}
+              alt=""
+              className="absolute top-0 left-75"
+            />
+            <span className="text-6xl font-title">{weather.temp}°C</span>
+            <span className="text-xl font-body">{weather.condition}</span>
+          </div>
+        )}
         <input
           list="cities-list"
           value={query}
           onChange={handleChange}
           onFocus={(e) => e.target.select()}
-          onBlur={handleBlur}
+          onBlur={() => setQuery(city)}
           placeholder="Rechercher une ville..."
           className="bg-white border-none rounded-2xl w-full px-4 py-2 font-body"
         />
