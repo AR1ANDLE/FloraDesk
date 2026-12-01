@@ -1,24 +1,25 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
+const ITEMS_PER_PAGE = 9;
+
 export default function ProductSection() {
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(9);
   const [plants, setPlants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const start = (currentPage - 1) * itemsPerPage;
-  const end = start + itemsPerPage;
+  const start = (currentPage - 1) * ITEMS_PER_PAGE;
+  const end = start + ITEMS_PER_PAGE;
   const currentItems = plants.slice(start, end);
-  const totalPages = Math.ceil(plants.length / itemsPerPage);
+  const totalPages = Math.max(1, Math.ceil(plants.length / ITEMS_PER_PAGE));
 
   function goToNextPage() {
-    setCurrentPage((prevPage) => prevPage + 1);
+    setCurrentPage((prevPage) => Math.min(totalPages, prevPage + 1));
   }
 
   function goToPrevPage() {
-    setCurrentPage((prevPage) => prevPage - 1);
+    setCurrentPage((prevPage) => Math.max(1, prevPage - 1));
   }
 
   function goToSpecificPage(pageNumber) {
@@ -47,9 +48,6 @@ export default function ProductSection() {
     getPlants();
   }, []);
 
-  {
-    loading && <h1>Loading</h1>;
-  }
   return (
     <section className="w-full py-16 bg-background" id="products">
       <div className="w-11/12 mx-auto">
@@ -143,7 +141,7 @@ export default function ProductSection() {
               </p>
 
               <p className="font-body text-sm text-text/60">
-                {plants.filter((plant) => plant.stock <= 5).length} stocks
+                {plants.filter((plant) => plant.quantity <= 5).length} stocks
                 critiques
               </p>
             </div>
@@ -165,46 +163,54 @@ export default function ProductSection() {
                 ))}
               </div>
             )}
-            <nav className="flex items-center justify-center gap-2 font-body text-text mt-10">
-              <button
-                onClick={goToPrevPage}
-                disabled={currentPage === 1}
-                aria-label="Next page"
-                className="flex cursor-pointer h-10 items-center gap-1 rounded-full bg-main px-4 text-sm font-medium text-white
-                   disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
+
+            {totalPages > 1 && (
+              <nav
+                aria-label="Pagination"
+                className="flex items-center justify-center gap-2 font-body text-text mt-10"
               >
-                <ArrowLeft size={18} />
-                Previous
-              </button>
+                <button
+                  onClick={goToPrevPage}
+                  disabled={currentPage === 1}
+                  aria-label="Previous page"
+                  className="flex cursor-pointer h-10 items-center gap-1 rounded-full bg-main px-4 text-sm font-medium text-white
+                  disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ArrowLeft size={18} />
+                  Previous
+                </button>
 
-              <div className="flex items-center gap-1 rounded-full bg-black/5 p-1">
-                {Array.from({ length: totalPages }, (_, i) => {
-                  const page = i + 1;
-                  const isActive = page === currentPage;
+                <div className="flex items-center gap-1 rounded-full bg-black/5 p-1">
+                  {Array.from({ length: totalPages }, (_, i) => {
+                    const page = i + 1;
+                    const isActive = page === currentPage;
 
-                  return (
-                    <button
-                      key={page}
-                      onClick={() => goToSpecificPage(page)}
-                      className={`h-8 min-w-8 rounded-full px-3 text-sm font-medium transition
-                    ${isActive ? "bg-main text-white shadow" : "hover:bg-black/10"}`}
-                    >
-                      {page}
-                    </button>
-                  );
-                })}
-              </div>
+                    return (
+                      <button
+                        key={page}
+                        onClick={() => goToSpecificPage(page)}
+                        aria-current={isActive ? "page" : undefined}
+                        className={`h-8 min-w-8 cursor-pointer rounded-full px-3 text-sm font-medium transition
+                        ${isActive ? "bg-main text-white shadow" : "hover:bg-black/10"}`}
+                      >
+                        {page}
+                      </button>
+                    );
+                  })}
+                </div>
 
-              <button
-                onClick={goToNextPage}
-                disabled={currentPage === totalPages}
-                className="flex h-10 items-center gap-1 rounded-full bg-main px-4 text-sm font-medium text-white
-               disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
-              >
-                Next
-                <ArrowRight size={18} />
-              </button>
-            </nav>
+                <button
+                  onClick={goToNextPage}
+                  disabled={currentPage === totalPages}
+                  aria-label="Next page"
+                  className="flex cursor-pointer h-10 items-center gap-1 rounded-full bg-main px-4 text-sm font-medium text-white
+                  disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next
+                  <ArrowRight size={18} />
+                </button>
+              </nav>
+            )}
           </div>
         </div>
       </div>
@@ -213,13 +219,14 @@ export default function ProductSection() {
 }
 
 function Card({ plant }) {
+  const isCritical = plant.quantity <= 5;
+
   return (
     <article
       className="group bg-white rounded-2xl p-3
       border border-main/20 hover:border-main/60
       hover:shadow-lg transition-all duration-300"
     >
-      {/* Image */}
       <div className="relative w-full h-52 overflow-hidden rounded-xl">
         <img
           src={plant.image}
@@ -228,7 +235,7 @@ function Card({ plant }) {
           group-hover:scale-105 transition-transform duration-500"
         />
 
-        {plant.stock <= 5 && (
+        {isCritical && (
           <span
             className="absolute top-3 left-3 bg-red-600
             text-white text-xs px-3 py-1.5 rounded-full"
@@ -238,7 +245,6 @@ function Card({ plant }) {
         )}
       </div>
 
-      {/* Details */}
       <div className="py-3">
         <div className="flex justify-between items-start gap-2 mb-3">
           <h3 className="font-title text-2xl font-bold text-text">
@@ -261,7 +267,7 @@ function Card({ plant }) {
 
           <span
             className={`font-semibold ${
-              plant.stock <= 5 ? "text-red-600" : "text-main"
+              isCritical ? "text-red-600" : "text-main"
             }`}
           >
             {plant.quantity} unités
