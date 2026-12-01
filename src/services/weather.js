@@ -17,12 +17,16 @@ export function useCities() {
   return { cities };
 }
 
-export async function getCoordination(city = "casablanca") {
-  const response = await axios.get(
-    `https://geocoding-api.open-meteo.com/v1/search?name=${city}&countryCode=MA&format=json`,
-  );
-  const { longitude, latitude } = response.data.results[0];
-  return { longitude, latitude };
+export async function getCoordination(city) {
+  try {
+    const response = await axios.get(
+      `https://geocoding-api.open-meteo.com/v1/search?name=${city}&countryCode=MA&format=json`,
+    );
+    const { longitude, latitude } = response.data.results[0];
+    return { longitude, latitude };
+  } catch {
+    return false;
+  }
 }
 
 export async function fetchWeather(latitude, longitude) {
@@ -40,4 +44,33 @@ export async function fetchWeather(latitude, longitude) {
     temp: current.variables(0).value().toFixed(2),
     code: current.variables(1).value(),
   };
+}
+
+export async function weatherCodes(code) {
+  let weather = {
+    condition: "Unknown",
+    img: "not-available",
+  };
+
+  if (code === 0 || code === 1) {
+    weather.condition = "Sunny";
+    weather.img = "clear-day";
+  } else if (code === 2 || code === 3) {
+    weather.condition = "Cloudy";
+    weather.img = "cloudy";
+  } else if (code === 45 || code === 48) {
+    weather.condition = "Fog";
+    weather.img = "fog";
+  } else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+    weather.condition = "Rain";
+    weather.img = "rain";
+  } else if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+    weather.condition = "Snow";
+    weather.img = "snow";
+  } else if (code >= 95) {
+    weather.condition = "Thunderstorm";
+    weather.img = "extreme-thunderstorms";
+  }
+
+  return weather;
 }
