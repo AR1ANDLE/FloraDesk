@@ -1,9 +1,19 @@
 import { useState } from "react";
-import { getCoordination, useCities } from "../services/weather";
+import { fetchWeather, getCoordination, useCities } from "../services/weather";
+import { useEffect } from "react";
 
 export default function WeatherSection() {
   const { cities = [] } = useCities();
   const [city, setCity] = useState("agadir");
+
+  useEffect(() => {
+    async function load() {
+      const { longitude, latitude } = await getCoordination(city);
+      const weather = await fetchWeather(longitude, latitude);
+      console.log(weather);
+    }
+    load();
+  });
 
   const names = [...cities]
     .map((item) => item.names.fr)
