@@ -1,6 +1,9 @@
 export default function WeatherSection() {
   return (
-    <section className="w-full flex justify-between items-center px-14 h-100 gap-5">
+    <section
+      className="w-full flex justify-between items-center px-14 h-100 gap-5"
+      id="weather"
+    >
       <WeatherWidget></WeatherWidget>
       <WeatherQuote></WeatherQuote>
     </section>

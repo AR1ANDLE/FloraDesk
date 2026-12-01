@@ -1,3 +1,4 @@
+import { toProduct } from "../helpers/navigation";
 export default function Hero() {
   return (
     <section className="w-full flex justify-center py-6">
@@ -25,7 +26,10 @@ export default function Hero() {
             jardin.
           </p>
 
-          <button className="mt-7 px-6 py-3 rounded-full bg-dark text-white font-medium hover:bg-dark-hover transition-colors cursor-pointer">
+          <button
+            className="mt-7 px-6 py-3 rounded-full bg-dark text-white font-medium hover:bg-dark-hover transition-colors cursor-pointer"
+            onClick={toProduct}
+          >
             Explorer les Produits →
           </button>
         </div>

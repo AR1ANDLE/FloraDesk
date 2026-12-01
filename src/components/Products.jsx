@@ -31,7 +31,7 @@ export default function ProductSection() {
     loading && <h1>Loading</h1>;
   }
   return (
-    <section className="w-full py-16 bg-background">
+    <section className="w-full py-16 bg-background" id="products">
       <div className="w-11/12 mx-auto">
         <header className="flex flex-col md:flex-row justify-between md:items-end gap-5 mb-10">
           <div>
