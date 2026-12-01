@@ -54,7 +54,7 @@ export default function WeatherSection() {
         weather={weather}
         error={error}
       />
-      <WeatherQuote condition={weather.condition} />
+      <WeatherQuote condition={weather?.condition} />
     </section>
   );
 }
