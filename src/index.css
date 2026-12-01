@@ -17,7 +17,8 @@
   --font-title: Cormorant Garamond;
 }
 
-button {
+button,
+select {
   @apply cursor-pointer;
 }
 

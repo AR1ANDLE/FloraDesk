@@ -1,32 +1,43 @@
 import { useState } from "react";
-import { useCities } from "../services/weather";
+import { getCoordination, useCities } from "../services/weather";
 
 export default function WeatherSection() {
-  const { cities } = useCities();
-  const [city, setCity] = useState("Rabat");
+  const { cities = [] } = useCities();
+  const [city, setCity] = useState("agadir");
 
-  const options = [...cities]
-    .sort((a, b) => a.names.fr.localeCompare(b.names.fr))
-    .map((item) => (
-      <option key={item.names.fr} value={item.names.fr}>
-        {item.names.fr}
-      </option>
-    ));
+  const names = [...cities]
+    .map((item) => item.names.fr)
+    .sort((a, b) => a.localeCompare(b));
 
   return (
     <section
       className="w-full flex justify-between items-center px-14 h-100 gap-5"
       id="weather"
     >
-      <WeatherWidget city={city} onCityChange={setCity}>
-        {options}
-      </WeatherWidget>
+      <WeatherWidget city={city} onCityChange={setCity} names={names} />
       <WeatherQuote />
     </section>
   );
 }
 
-function WeatherWidget({ children, city, onCityChange }) {
+function WeatherWidget({ city, onCityChange, names }) {
+  const [query, setQuery] = useState(city);
+
+  function handleChange(e) {
+    getCoordination(e.target.value);
+    const value = e.target.value;
+    setQuery(value);
+
+    const match = names.find(
+      (n) => n.toLowerCase() === value.trim().toLowerCase(),
+    );
+    if (match) onCityChange(match);
+  }
+
+  function handleBlur() {
+    setQuery(city);
+  }
+
   return (
     <div className="w-8/12 h-11/12 bg-white rounded-2xl relative isolate overflow-hidden">
       <img
@@ -37,13 +48,21 @@ function WeatherWidget({ children, city, onCityChange }) {
       <div className="absolute inset-0 bg-black/40" />
 
       <div className="relative z-10 flex flex-col justify-center items-start h-full px-8 sm:px-14 gap-4">
-        <select
-          value={city}
-          onChange={(e) => onCityChange(e.target.value)}
-          className="bg-white border-none rounded-2xl max-w-fit px-2 py-2"
-        >
-          {children}
-        </select>
+        <div className="bg-gray w-9/12 h-6/12"></div>
+        <input
+          list="cities-list"
+          value={query}
+          onChange={handleChange}
+          onFocus={(e) => e.target.select()}
+          onBlur={handleBlur}
+          placeholder="Rechercher une ville..."
+          className="bg-white border-none rounded-2xl w-full px-4 py-2 font-body"
+        />
+        <datalist id="cities-list">
+          {names.map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
       </div>
     </div>
   );
