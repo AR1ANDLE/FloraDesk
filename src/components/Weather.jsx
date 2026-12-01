@@ -7,6 +7,7 @@ import {
   weatherCodes,
 } from "../services/weather";
 import { getWeatherIcon } from "../helpers/weatherIcons";
+import { WEATHER_QUOTES } from "../services/weather";
 
 export default function WeatherSection() {
   const { cities } = useCities();
@@ -53,7 +54,7 @@ export default function WeatherSection() {
         weather={weather}
         error={error}
       />
-      <WeatherQuote />
+      <WeatherQuote condition={weather.condition} />
     </section>
   );
 }
@@ -111,19 +112,16 @@ function WeatherWidget({ city, onCityChange, names, weather, error }) {
   );
 }
 
-function WeatherQuote() {
+function WeatherQuote({ condition = "Unknown" }) {
+  const quote = WEATHER_QUOTES[condition] ?? WEATHER_QUOTES.Unknown;
+
   return (
     <div className="bg-white h-11/12 w-full rounded-2xl flex flex-col px-5 py-10 gap-2">
       <h3 className="text-main font-body font-bold">MÉTÉO & CONSEILS ─────</h3>
-      <h2 className="text-text font-title text-4xl/11 w-8/12">
-        Une météo au service de vos plantes
-      </h2>
-      <p className="text-text font-body text-xl w-8/12 py-3">
-        Adaptez votre entretien selon les conditions climatiques du jour et
-        anticipez les besoins en eau de votre pépinière.
-      </p>
+      <h2 className="text-text font-title text-4xl/11 w-8/12">{quote.title}</h2>
+      <p className="text-text font-body text-xl w-8/12 py-3">{quote.text}</p>
       <span className="py-2 bg-light-gray px-1 rounded-full w-6/12 flex items-center justify-center">
-        Conseil : arrosage habituel recommandé
+        {quote.advice}
       </span>
     </div>
   );
