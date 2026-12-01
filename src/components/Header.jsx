@@ -1,4 +1,5 @@
 export default function Header() {
+  fetchCities();
   return (
     <header className="flex w-full  px-4 md:px-12 lg:px-25 justify-between items-center">
       <div className="flex h-12 items-center justify-center gap-3">
@@ -12,4 +13,13 @@ export default function Header() {
       </nav>
     </header>
   );
+}
+
+async function fetchCities() {
+  const response = await fetch(
+    "https://github.com/mehdibo/morocco-cities/blob/master/cities.json",
+  );
+  const data = await response.json();
+
+  console.log(data);
 }
