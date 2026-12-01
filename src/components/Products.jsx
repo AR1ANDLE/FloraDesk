@@ -1,52 +1,19 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import usePlants from "../services/fetch";
+import usePagination from "../helpers/navigation";
 
 const ITEMS_PER_PAGE = 9;
 
 export default function ProductSection() {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [plants, setPlants] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  const start = (currentPage - 1) * ITEMS_PER_PAGE;
-  const end = start + ITEMS_PER_PAGE;
-  const currentItems = plants.slice(start, end);
-  const totalPages = Math.max(1, Math.ceil(plants.length / ITEMS_PER_PAGE));
-
-  function goToNextPage() {
-    setCurrentPage((prevPage) => Math.min(totalPages, prevPage + 1));
-  }
-
-  function goToPrevPage() {
-    setCurrentPage((prevPage) => Math.max(1, prevPage - 1));
-  }
-
-  function goToSpecificPage(pageNumber) {
-    setCurrentPage(pageNumber);
-  }
-
-  useEffect(() => {
-    async function getPlants() {
-      try {
-        const response = await fetch("/src/data/data.json");
-
-        if (!response.ok) {
-          throw new Error("Impossible de charger les plantes.");
-        }
-
-        const data = await response.json();
-
-        setPlants(data.plants);
-      } catch (error) {
-        setError(error.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    getPlants();
-  }, []);
+  const { plants, loading, error } = usePlants();
+  const {
+    currentPage,
+    totalPages,
+    currentItems,
+    goToNextPage,
+    goToPrevPage,
+    goToPage,
+  } = usePagination(plants, ITEMS_PER_PAGE);
 
   return (
     <section className="w-full py-16 bg-background" id="products">
@@ -188,7 +155,7 @@ export default function ProductSection() {
                     return (
                       <button
                         key={page}
-                        onClick={() => goToSpecificPage(page)}
+                        onClick={() => goToPage(page)}
                         aria-current={isActive ? "page" : undefined}
                         className={`h-8 min-w-8 cursor-pointer rounded-full px-3 text-sm font-medium transition
                         ${isActive ? "bg-main text-white shadow" : "hover:bg-black/10"}`}
