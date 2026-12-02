@@ -3,6 +3,7 @@ import usePlants from "../services/fetch";
 import usePagination from "../helpers/navigation";
 import { filterPlants } from "../services/filter";
 import { useEffect, useState } from "react";
+import { sort } from "../services/sort";
 
 const ITEMS_PER_PAGE = 15;
 
@@ -109,6 +110,9 @@ export default function ProductSection() {
               <select
                 className="w-full p-3 rounded-xl border border-main/30
                 bg-white outline-none focus:border-main"
+                onChange={(e) => {
+                  setFilteredPlants(sort(filteredPlants, e.target.value));
+                }}
               >
                 <option value="">Par défaut</option>
                 <option value="name-asc">Nom : A - Z</option>
