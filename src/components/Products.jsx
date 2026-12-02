@@ -1,52 +1,33 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import usePlants from "../services/fetch";
+import usePagination from "../helpers/navigation";
+import { filterPlants } from "../services/filter";
 import { useEffect, useState } from "react";
+import { sort } from "../services/sort";
 
-const ITEMS_PER_PAGE = 9;
+const ITEMS_PER_PAGE = 15;
 
 export default function ProductSection() {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [plants, setPlants] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { plants, loading, error } = usePlants();
+  const [filteredPlants, setFilteredPlants] = useState(plants);
+  const [filters, setFilters] = useState({
+    searchTerm: null,
+    category: null,
+  });
+  const {
+    currentPage,
+    totalPages,
+    currentItems,
+    goToNextPage,
+    goToPrevPage,
+    goToPage,
+  } = usePagination(filteredPlants, ITEMS_PER_PAGE);
 
-  const start = (currentPage - 1) * ITEMS_PER_PAGE;
-  const end = start + ITEMS_PER_PAGE;
-  const currentItems = plants.slice(start, end);
-  const totalPages = Math.max(1, Math.ceil(plants.length / ITEMS_PER_PAGE));
-
-  function goToNextPage() {
-    setCurrentPage((prevPage) => Math.min(totalPages, prevPage + 1));
-  }
-
-  function goToPrevPage() {
-    setCurrentPage((prevPage) => Math.max(1, prevPage - 1));
-  }
-
-  function goToSpecificPage(pageNumber) {
-    setCurrentPage(pageNumber);
-  }
+  const categories = Array.from(new Set(plants.map((plant) => plant.category)));
 
   useEffect(() => {
-    async function getPlants() {
-      try {
-        const response = await fetch("/src/data/data.json");
-
-        if (!response.ok) {
-          throw new Error("Impossible de charger les plantes.");
-        }
-
-        const data = await response.json();
-
-        setPlants(data.plants);
-      } catch (error) {
-        setError(error.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    getPlants();
-  }, []);
+    setFilteredPlants(plants);
+  }, [plants]);
 
   return (
     <section className="w-full py-16 bg-background" id="products">
@@ -90,6 +71,10 @@ export default function ProductSection() {
                 placeholder="Rechercher..."
                 className="w-full p-3 rounded-xl border border-main/30
                 outline-none focus:border-main transition-colors"
+                onChange={(e) => {
+                  setFilters({ ...filters, searchTerm: e.target.value });
+                  setFilteredPlants(filterPlants(plants, filters));
+                }}
               />
             </div>
 
@@ -101,9 +86,19 @@ export default function ProductSection() {
               <select
                 className="w-full p-3 rounded-xl border border-main/30
                 bg-white outline-none focus:border-main"
+                onChange={(e) => {
+                  setFilters({ ...filters, category: e.target.value });
+                  setFilteredPlants(filterPlants(plants, filters));
+                }}
               >
-                <option value="">Toutes les catégories</option>
-                <option value="Aromatique">Aromatique</option>
+                <option value="All">Toutes les catégories</option>
+                {categories.map((category) => {
+                  return (
+                    <option key={category} value={category}>
+                      {category}
+                    </option>
+                  );
+                })}
               </select>
             </div>
 
@@ -115,6 +110,9 @@ export default function ProductSection() {
               <select
                 className="w-full p-3 rounded-xl border border-main/30
                 bg-white outline-none focus:border-main"
+                onChange={(e) => {
+                  setFilteredPlants(sort(filteredPlants, e.target.value));
+                }}
               >
                 <option value="">Par défaut</option>
                 <option value="name-asc">Nom : A - Z</option>
@@ -126,7 +124,13 @@ export default function ProductSection() {
               </select>
             </div>
 
-            <button className="w-full text-main text-sm underline mt-6">
+            <button
+              className="w-full text-main text-sm underline mt-6"
+              onClick={() => {
+                setFilters({ searchTerm: null, category: null });
+                setFilteredPlants(plants);
+              }}
+            >
               Réinitialiser les filtres
             </button>
           </aside>
@@ -188,7 +192,7 @@ export default function ProductSection() {
                     return (
                       <button
                         key={page}
-                        onClick={() => goToSpecificPage(page)}
+                        onClick={() => goToPage(page)}
                         aria-current={isActive ? "page" : undefined}
                         className={`h-8 min-w-8 cursor-pointer rounded-full px-3 text-sm font-medium transition
                         ${isActive ? "bg-main text-white shadow" : "hover:bg-black/10"}`}
