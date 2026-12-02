@@ -4,13 +4,11 @@ import usePlants from "../services/fetch";
 export default function Seperator() {
   const { plants } = usePlants();
 
-  let totalQuantity = 0;
-  let totalValue = 0;
-
-  for (let i = 0; i < plants.length; i++) {
-    totalQuantity = totalQuantity + plants[i].quantity;
-    totalValue = totalValue + plants[i].quantity * plants[i].price;
-  }
+  let totalQuantity = plants.reduce((acc, plant) => acc + plant.quantity, 0);
+  let totalValue = plants.reduce(
+    (acc, plant) => acc + plant.quantity * plant.price,
+    0,
+  );
 
   return (
     <div className="w-full h-30 px-14 flex items-center justify-evenly gap-2">

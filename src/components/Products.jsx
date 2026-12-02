@@ -1,11 +1,18 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import usePlants from "../services/fetch";
 import usePagination from "../helpers/navigation";
+import { filterPlants } from "../services/filter";
+import { useEffect, useState } from "react";
 
-const ITEMS_PER_PAGE = 9;
+const ITEMS_PER_PAGE = 15;
 
 export default function ProductSection() {
   const { plants, loading, error } = usePlants();
+  const [filteredPlants, setFilteredPlants] = useState(plants);
+  const [filters, setFilters] = useState({
+    searchTerm: null,
+    category: null,
+  });
   const {
     currentPage,
     totalPages,
@@ -13,7 +20,11 @@ export default function ProductSection() {
     goToNextPage,
     goToPrevPage,
     goToPage,
-  } = usePagination(plants, ITEMS_PER_PAGE);
+  } = usePagination(filteredPlants, ITEMS_PER_PAGE);
+
+  useEffect(() => {
+    setFilteredPlants(plants);
+  }, [plants]);
 
   return (
     <section className="w-full py-16 bg-background" id="products">
@@ -57,6 +68,10 @@ export default function ProductSection() {
                 placeholder="Rechercher..."
                 className="w-full p-3 rounded-xl border border-main/30
                 outline-none focus:border-main transition-colors"
+                onChange={(e) => {
+                  setFilters({ ...filters, searchTerm: e.target.value });
+                  setFilteredPlants(filterPlants(plants, filters));
+                }}
               />
             </div>
 
@@ -68,8 +83,12 @@ export default function ProductSection() {
               <select
                 className="w-full p-3 rounded-xl border border-main/30
                 bg-white outline-none focus:border-main"
+                onChange={(e) => {
+                  setFilters({ ...filters, category: e.target.value });
+                  setFilteredPlants(filterPlants(plants, filters));
+                }}
               >
-                <option value="">Toutes les catégories</option>
+                <option value="All">Toutes les catégories</option>
                 <option value="Aromatique">Aromatique</option>
               </select>
             </div>
@@ -93,7 +112,13 @@ export default function ProductSection() {
               </select>
             </div>
 
-            <button className="w-full text-main text-sm underline mt-6">
+            <button
+              className="w-full text-main text-sm underline mt-6"
+              onClick={() => {
+                setFilters({ searchTerm: null, category: null });
+                setFilteredPlants(plants);
+              }}
+            >
               Réinitialiser les filtres
             </button>
           </aside>
