@@ -22,6 +22,8 @@ export default function ProductSection() {
     goToPage,
   } = usePagination(filteredPlants, ITEMS_PER_PAGE);
 
+  const categories = Array.from(new Set(plants.map((plant) => plant.category)));
+
   useEffect(() => {
     setFilteredPlants(plants);
   }, [plants]);
@@ -89,7 +91,13 @@ export default function ProductSection() {
                 }}
               >
                 <option value="All">Toutes les catégories</option>
-                <option value="Aromatique">Aromatique</option>
+                {categories.map((category) => {
+                  return (
+                    <option key={category} value={category}>
+                      {category}
+                    </option>
+                  );
+                })}
               </select>
             </div>
 
