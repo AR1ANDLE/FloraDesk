@@ -7,6 +7,7 @@ import { sort } from "../services/sort";
 import addPlant from "../services/add";
 
 import Modal from "./Modal";
+import deletePlant from "../services/delete";
 
 const ITEMS_PER_PAGE = 9;
 
@@ -284,6 +285,9 @@ export default function ProductSection({
                       setSelectedPlant(plant);
                       setDisplayModal(true);
                     }}
+                    onDelete={() => {
+                      deletePlant(plants, plant, setPlants);
+                    }}
                   />
                 ))}
               </div>
@@ -368,7 +372,7 @@ export default function ProductSection({
 }
 
 // Plant Card
-function Card({ plant, onModify }) {
+function Card({ plant, onModify, onDelete }) {
   const isCritical = plant.quantity <= 5;
 
   return (
@@ -448,6 +452,7 @@ function Card({ plant, onModify }) {
             type="button"
             className="flex-1 py-2 rounded-full cursor-pointer
             bg-red-100 text-red-700 text-sm hover:bg-red-200"
+            onClick={onDelete}
           >
             Supprimer
           </button>
