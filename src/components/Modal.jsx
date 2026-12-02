@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import usePlants from "../services/fetch";
-import { validateFields } from "../services/validation";
+import { validateFields, validateForm } from "../services/validation";
 
 const inputClass =
   "w-full p-3 rounded-xl border border-main/30 bg-white font-body text-text outline-none focus:border-main placeholder:text-soft-gray";
@@ -17,7 +17,10 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
 
   function handleSubmit(e) {
     e.preventDefault();
-    onSubmit(Object.fromEntries(new FormData(e.currentTarget)));
+    const formData = Object.fromEntries(new FormData(e.currentTarget));
+    if (validateForm(formData)) {
+      onSubmit(formData);
+    }
   }
 
   return (

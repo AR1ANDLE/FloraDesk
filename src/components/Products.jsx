@@ -5,14 +5,15 @@ import { filterPlants } from "../services/filter";
 import { useEffect, useState } from "react";
 import { sort } from "../services/sort";
 import Modal from "./Modal";
-import { validateForm } from "../services/validation";
+import addPlant from "../services/add";
 
-const ITEMS_PER_PAGE = 15;
+const ITEMS_PER_PAGE = 9;
 
 export default function ProductSection() {
   const [displayModal, setDisplayModal] = useState(false);
-  const { plants, loading, error } = usePlants();
-  const [filteredPlants, setFilteredPlants] = useState(plants);
+  const { plants: initialPlants, loading, error } = usePlants();
+  const [plants, setPlants] = useState([]);
+  const [filteredPlants, setFilteredPlants] = useState([]);
   const [filters, setFilters] = useState({
     searchTerm: null,
     category: null,
@@ -29,8 +30,17 @@ export default function ProductSection() {
   const categories = Array.from(new Set(plants.map((plant) => plant.category)));
 
   useEffect(() => {
-    setFilteredPlants(plants);
-  }, [plants]);
+    setPlants(initialPlants);
+    setFilteredPlants(initialPlants);
+  }, [initialPlants]);
+
+  function handleAdd(formData) {
+    const updatedPlants = addPlant(plants, formData);
+
+    setPlants(updatedPlants);
+    setFilteredPlants(updatedPlants);
+    setDisplayModal(false);
+  }
 
   return (
     <section className="w-full py-16 bg-background" id="products">
@@ -226,9 +236,10 @@ export default function ProductSection() {
       </div>
       {displayModal && (
         <Modal
+          categories={categories}
           onClose={() => setDisplayModal(false)}
-          onSubmit={validateForm}
-        ></Modal>
+          onSubmit={handleAdd}
+        />
       )}
     </section>
   );

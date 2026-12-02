@@ -34,13 +34,13 @@ export function validateFields(e = null) {
 export function validateForm(formdata) {
   for (let key in formdata) {
     if (!REGEX_DATA[key].test(formdata[key])) {
-      return Swal.fire({
+      Swal.fire({
         icon: "error",
         title: `Invalid ${key}`,
         text: `${ERROR_MESSAGES[key]}`,
       });
+      return false;
     }
-    console.log(`valid ; ${key}`);
   }
   return true;
 }
