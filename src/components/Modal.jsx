@@ -9,20 +9,31 @@ const selectClass =
 
 const labelClass = "font-body text-sm font-medium text-text";
 
+const DISABLED = "bg-gray-100 text-gray-500 !cursor-not-allowed opacity-70";
+
 export default function Modal({
+  plant = null,
   categories = [],
   expositions = [],
   watering = [],
   onClose = () => {},
   onSubmit = () => {},
 }) {
+  const isEditing = Boolean(plant);
+
   function handleSubmit(e) {
     e.preventDefault();
 
     const formData = Object.fromEntries(new FormData(e.currentTarget));
 
+    if (isEditing) {
+      formData.category = plant.category;
+      formData.exposition = plant.exposition;
+      formData.watering = plant.watering;
+    }
+
     if (validateForm(formData)) {
-      onSubmit(formData);
+      onSubmit(formData, plant);
     }
   }
 
@@ -32,6 +43,7 @@ export default function Modal({
       onClick={onClose}
     >
       <form
+        key={plant?.id ?? "new"}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
@@ -49,7 +61,7 @@ export default function Modal({
               id="modal-title"
               className="font-title text-3xl font-bold text-text"
             >
-              Ajouter une plante
+              {isEditing ? "Modifier une plante" : "Ajouter une plante"}
             </h2>
           </div>
 
@@ -74,9 +86,11 @@ export default function Modal({
               id="name"
               name="name"
               placeholder="Ex : Monstera"
-              className={inputClass}
+              defaultValue={plant?.name ?? ""}
+              className={`${inputClass} ${isEditing ? DISABLED : ""}`}
               onChange={validateFields}
               required
+              readOnly={isEditing}
             />
           </div>
 
@@ -90,9 +104,11 @@ export default function Modal({
               id="scientificName"
               name="scientificName"
               placeholder="Ex : Monstera deliciosa"
-              className={`${inputClass} italic`}
+              defaultValue={plant?.scientificName ?? ""}
+              className={`${inputClass} italic ${isEditing ? DISABLED : ""}`}
               onChange={validateFields}
               required
+              readOnly={isEditing}
             />
           </div>
 
@@ -104,11 +120,16 @@ export default function Modal({
             <select
               name="category"
               id="category"
-              className={selectClass}
+              className={`${selectClass} ${isEditing ? DISABLED : ""}`}
               onChange={validateFields}
-              defaultValue=""
+              defaultValue={plant?.category ?? ""}
               required
+              disabled={isEditing}
             >
+              <option value="" disabled>
+                Choisir une catégorie
+              </option>
+
               {categories.map((category) => (
                 <option key={category} value={category}>
                   {category}
@@ -125,11 +146,16 @@ export default function Modal({
             <select
               name="exposition"
               id="exposition"
-              className={selectClass}
+              className={`${selectClass} ${isEditing ? DISABLED : ""}`}
               onChange={validateFields}
-              defaultValue=""
+              defaultValue={plant?.exposition ?? ""}
               required
+              disabled={isEditing}
             >
+              <option value="" disabled>
+                Choisir une exposition
+              </option>
+
               {expositions.map((exposition) => (
                 <option key={exposition} value={exposition}>
                   {exposition}
@@ -146,11 +172,16 @@ export default function Modal({
             <select
               name="watering"
               id="watering"
-              className={selectClass}
+              className={`${selectClass} ${isEditing ? DISABLED : ""}`}
               onChange={validateFields}
-              defaultValue=""
+              defaultValue={plant?.watering ?? ""}
               required
+              disabled={isEditing}
             >
+              <option value="" disabled>
+                Choisir un niveau d'arrosage
+              </option>
+
               {watering.map((water) => (
                 <option key={water} value={water}>
                   {water}
@@ -171,6 +202,7 @@ export default function Modal({
               id="quantity"
               name="quantity"
               placeholder="Ex : 25"
+              defaultValue={plant?.quantity ?? ""}
               className={inputClass}
               onChange={validateFields}
               required
@@ -189,6 +221,7 @@ export default function Modal({
               id="price"
               name="price"
               placeholder="Ex : 49.50"
+              defaultValue={plant?.price ?? ""}
               className={inputClass}
               onChange={validateFields}
               required
@@ -205,8 +238,10 @@ export default function Modal({
               id="image"
               name="image"
               placeholder="https://..."
-              className={inputClass}
+              defaultValue={plant?.image ?? ""}
+              className={`${inputClass} ${isEditing ? DISABLED : ""}`}
               onChange={validateFields}
+              readOnly={isEditing}
             />
           </div>
         </div>
@@ -224,7 +259,9 @@ export default function Modal({
             type="submit"
             className="rounded-full bg-main px-6 py-3 font-body text-sm font-medium text-white hover:bg-dark"
           >
-            Enregistrer la plante
+            {isEditing
+              ? "Enregistrer les modifications"
+              : "Enregistrer la plante"}
           </button>
         </footer>
       </form>

@@ -16,6 +16,8 @@ export default function ProductSection({
   loading,
   error,
 }) {
+  // MOdal stats to switch between adding and editing
+  const [selectedPlant, setSelectedPlant] = useState(null);
   const [displayModal, setDisplayModal] = useState(false);
 
   const [filters, setFilters] = useState({
@@ -52,11 +54,25 @@ export default function ProductSection({
     goToPage,
   } = usePagination(filteredPlants, ITEMS_PER_PAGE);
 
-  // Add a new plant
-  function handleAdd(formData) {
-    setPlants((prev) => addPlant(prev, formData));
+  // Handle adding or modifying a new plant
+  function handleSave(formData, existingPlant) {
+    if (existingPlant) {
+      setPlants((prev) =>
+        prev.map((plant) =>
+          plant.id === existingPlant.id
+            ? {
+                ...plant,
+                ...formData,
+                quantity: Number(formData.quantity),
+                price: Number(formData.price),
+              }
+            : plant,
+        ),
+      );
+    } else {
+      setPlants((prev) => addPlant(prev, formData));
+    }
 
-    // Reset filters so the newly added plant is visible
     setFilters({
       searchTerm: "",
       category: null,
@@ -66,6 +82,7 @@ export default function ProductSection({
     goToPage(1);
 
     setDisplayModal(false);
+    setSelectedPlant(null);
   }
 
   // Search plants
@@ -260,7 +277,14 @@ export default function ProductSection({
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                 {currentItems.map((plant) => (
-                  <Card key={plant.id} plant={plant} />
+                  <Card
+                    key={plant.id}
+                    plant={plant}
+                    onModify={() => {
+                      setSelectedPlant(plant);
+                      setDisplayModal(true);
+                    }}
+                  />
                 ))}
               </div>
             )}
@@ -331,11 +355,12 @@ export default function ProductSection({
       {/* Add Plant Modal */}
       {displayModal && (
         <Modal
+          plant={selectedPlant}
           categories={categories}
           expositions={expositions}
           watering={watering}
           onClose={() => setDisplayModal(false)}
-          onSubmit={handleAdd}
+          onSubmit={handleSave}
         />
       )}
     </section>
@@ -343,7 +368,7 @@ export default function ProductSection({
 }
 
 // Plant Card
-function Card({ plant }) {
+function Card({ plant, onModify }) {
   const isCritical = plant.quantity <= 5;
 
   return (
@@ -414,6 +439,7 @@ function Card({ plant }) {
             className="flex-1 py-2 rounded-full
             bg-main text-white text-sm hover:bg-dark
             transition-colors cursor-pointer"
+            onClick={onModify}
           >
             Modifier
           </button>
