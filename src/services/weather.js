@@ -1,7 +1,7 @@
 import axios from "axios";
 import { fetchWeatherApi } from "openmeteo";
 import { useState, useEffect } from "react";
-import citiesData from "../data/cities.json";
+import citiesData from "../../public/data/cities.json";
 
 export function useCities() {
   const [cities, setCities] = useState([]);
