@@ -17,7 +17,7 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
 
   function handleSubmit(e) {
     e.preventDefault();
-    onSubmit(e, Object.fromEntries(new FormData(e.currentTarget)));
+    onSubmit(Object.fromEntries(new FormData(e.currentTarget)));
   }
 
   return (
@@ -176,7 +176,7 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
 
           <div className="flex flex-col gap-2 sm:col-span-2">
             <label htmlFor="image" className={labelClass}>
-              Image (URL)
+              Image (URL) -- Optionel
             </label>
             <input
               type="text"

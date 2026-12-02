@@ -5,7 +5,7 @@ import { filterPlants } from "../services/filter";
 import { useEffect, useState } from "react";
 import { sort } from "../services/sort";
 import Modal from "./Modal";
-import { validate } from "../services/validation";
+import { validateForm } from "../services/validation";
 
 const ITEMS_PER_PAGE = 15;
 
@@ -227,7 +227,7 @@ export default function ProductSection() {
       {displayModal && (
         <Modal
           onClose={() => setDisplayModal(false)}
-          onSubmit={validate}
+          onSubmit={validateForm}
         ></Modal>
       )}
     </section>
