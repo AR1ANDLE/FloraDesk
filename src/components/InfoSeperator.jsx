@@ -1,11 +1,9 @@
 import { Sprout, Box, FileDatabase } from "lucide-react";
-import usePlants from "../services/fetch";
 
-export default function Seperator() {
-  const { plants } = usePlants();
+export default function Seperator({ plants = [] }) {
+  const totalQuantity = plants.reduce((acc, plant) => acc + plant.quantity, 0);
 
-  let totalQuantity = plants.reduce((acc, plant) => acc + plant.quantity, 0);
-  let totalValue = plants.reduce(
+  const totalValue = plants.reduce(
     (acc, plant) => acc + plant.quantity * plant.price,
     0,
   );
@@ -16,14 +14,16 @@ export default function Seperator() {
         <h3 className="text-gray font-title text-md">Reference Total</h3>
         <p className="text-2xl font-title font-bold">{plants.length}</p>
       </Card>
+
       <Card icon={<Box className="icon" />}>
-        <h3 className="text-gray font-title text-md">Quantite en stock</h3>
+        <h3 className="text-gray font-title text-md">Quantité en stock</h3>
         <p className="text-2xl font-title font-bold">
           {totalQuantity.toLocaleString("fr-FR")}
         </p>
       </Card>
+
       <Card icon={<FileDatabase className="icon" />}>
-        <h3 className="text-gray font-title text-md">Valeur total</h3>
+        <h3 className="text-gray font-title text-md">Valeur totale</h3>
         <p className="text-2xl font-title font-bold">
           {totalValue.toLocaleString("fr-FR")} DH
         </p>

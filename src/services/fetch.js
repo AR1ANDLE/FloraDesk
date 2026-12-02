@@ -8,7 +8,7 @@ export default function usePlants() {
   useEffect(() => {
     async function getPlants() {
       try {
-        const response = await fetch("../../public/data/data.json");
+        const response = await fetch("/data/data.json");
 
         if (!response.ok) {
           throw new Error("Impossible de charger les plantes.");
@@ -26,5 +26,5 @@ export default function usePlants() {
     getPlants();
   }, []);
 
-  return { plants, loading, error };
+  return { plants, loading, error, setPlants };
 }

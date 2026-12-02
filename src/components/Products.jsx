@@ -1,19 +1,51 @@
+import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import usePlants from "../services/fetch";
+
 import usePagination from "../helpers/navigation";
 import { filterPlants } from "../services/filter";
-import { useEffect, useState } from "react";
 import { sort } from "../services/sort";
+import addPlant from "../services/add";
 
-const ITEMS_PER_PAGE = 15;
+import Modal from "./Modal";
+import deletePlant from "../services/delete";
 
-export default function ProductSection() {
-  const { plants, loading, error } = usePlants();
-  const [filteredPlants, setFilteredPlants] = useState(plants);
+const ITEMS_PER_PAGE = 9;
+
+export default function ProductSection({
+  plants = [],
+  setPlants,
+  loading,
+  error,
+}) {
+  // MOdal stats to switch between adding and editing
+  const [selectedPlant, setSelectedPlant] = useState(null);
+  const [displayModal, setDisplayModal] = useState(false);
+
   const [filters, setFilters] = useState({
-    searchTerm: null,
+    searchTerm: "",
     category: null,
   });
+
+  const [sortBy, setSortBy] = useState("");
+
+  // Get unique options from the inventory
+  const categories = Array.from(new Set(plants.map((plant) => plant.category)));
+
+  const expositions = Array.from(
+    new Set(plants.map((plant) => plant.exposition)),
+  );
+
+  const watering = Array.from(new Set(plants.map((plant) => plant.watering)));
+
+  // Filter plants
+  const filteredResults = filterPlants(plants, filters);
+
+  // Sort filtered plants
+  const filteredPlants = sortBy
+    ? sort(filteredResults, sortBy)
+    : filteredResults;
+
+  // Pagination
   const {
     currentPage,
     totalPages,
@@ -23,15 +55,80 @@ export default function ProductSection() {
     goToPage,
   } = usePagination(filteredPlants, ITEMS_PER_PAGE);
 
-  const categories = Array.from(new Set(plants.map((plant) => plant.category)));
+  // Handle adding or modifying a new plant
+  function handleSave(formData, existingPlant) {
+    if (existingPlant) {
+      setPlants((prev) =>
+        prev.map((plant) =>
+          plant.id === existingPlant.id
+            ? {
+                ...plant,
+                ...formData,
+                quantity: Number(formData.quantity),
+                price: Number(formData.price),
+              }
+            : plant,
+        ),
+      );
+    } else {
+      setPlants((prev) => addPlant(prev, formData));
+    }
 
-  useEffect(() => {
-    setFilteredPlants(plants);
-  }, [plants]);
+    setFilters({
+      searchTerm: "",
+      category: null,
+    });
+
+    setSortBy("");
+    goToPage(1);
+
+    setDisplayModal(false);
+    setSelectedPlant(null);
+  }
+
+  // Search plants
+  function handleSearch(e) {
+    setFilters((prev) => ({
+      ...prev,
+      searchTerm: e.target.value,
+    }));
+
+    goToPage(1);
+  }
+
+  // Filter by category
+  function handleCategory(e) {
+    setFilters((prev) => ({
+      ...prev,
+      category: e.target.value === "All" ? null : e.target.value,
+    }));
+
+    goToPage(1);
+  }
+
+  // Sort plants
+  function handleSort(e) {
+    setSortBy(e.target.value);
+    goToPage(1);
+  }
+
+  // Reset filters and sorting
+  function resetFilters() {
+    setFilters({
+      searchTerm: "",
+      category: null,
+    });
+
+    setSortBy("");
+    goToPage(1);
+  }
+
+  const criticalStock = plants.filter((plant) => plant.quantity <= 5).length;
 
   return (
     <section className="w-full py-16 bg-background" id="products">
       <div className="w-11/12 mx-auto">
+        {/* Section Header */}
         <header className="flex flex-col md:flex-row justify-between md:items-end gap-5 mb-10">
           <div>
             <p className="uppercase tracking-[0.2em] text-sm text-main mb-3">
@@ -48,71 +145,84 @@ export default function ProductSection() {
           </div>
 
           <button
+            type="button"
             className="bg-main text-white px-6 py-3 rounded-full
             hover:bg-dark transition-colors w-fit cursor-pointer"
+            onClick={() => setDisplayModal(true)}
           >
             + Ajouter une plante
           </button>
         </header>
 
+        {/* Main Content */}
         <div className="grid grid-cols-1 lg:grid-cols-[250px_1fr] gap-8">
+          {/* Filters Sidebar */}
           <aside className="h-fit bg-white rounded-2xl p-6 border border-main/20">
             <h3 className="font-title text-3xl font-bold text-main mb-6">
               Recherche
             </h3>
 
+            {/* Search Input */}
             <div className="flex flex-col gap-2 mb-6">
-              <label className="font-body text-sm font-medium text-text">
+              <label
+                htmlFor="search"
+                className="font-body text-sm font-medium text-text"
+              >
                 Nom de la plante
               </label>
 
               <input
                 type="text"
+                id="search"
+                value={filters.searchTerm}
                 placeholder="Rechercher..."
                 className="w-full p-3 rounded-xl border border-main/30
                 outline-none focus:border-main transition-colors"
-                onChange={(e) => {
-                  setFilters({ ...filters, searchTerm: e.target.value });
-                  setFilteredPlants(filterPlants(plants, filters));
-                }}
+                onChange={handleSearch}
               />
             </div>
 
+            {/* Category Filter */}
             <div className="flex flex-col gap-2 mb-6">
-              <label className="font-body text-sm font-medium text-text">
+              <label
+                htmlFor="category-filter"
+                className="font-body text-sm font-medium text-text"
+              >
                 Catégorie
               </label>
 
               <select
+                id="category-filter"
+                value={filters.category ?? "All"}
                 className="w-full p-3 rounded-xl border border-main/30
                 bg-white outline-none focus:border-main"
-                onChange={(e) => {
-                  setFilters({ ...filters, category: e.target.value });
-                  setFilteredPlants(filterPlants(plants, filters));
-                }}
+                onChange={handleCategory}
               >
                 <option value="All">Toutes les catégories</option>
-                {categories.map((category) => {
-                  return (
-                    <option key={category} value={category}>
-                      {category}
-                    </option>
-                  );
-                })}
+
+                {categories.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
               </select>
             </div>
 
+            {/* Sorting */}
             <div className="flex flex-col gap-2">
-              <label className="font-body text-sm font-medium text-text">
+              <label
+                htmlFor="sort"
+                className="font-body text-sm font-medium text-text"
+              >
                 Trier par
               </label>
 
               <select
+                id="sort"
+                value={sortBy}
                 className="w-full p-3 rounded-xl border border-main/30
                 bg-white outline-none focus:border-main"
-                onChange={(e) => {
-                  setFilteredPlants(sort(filteredPlants, e.target.value));
-                }}
+                onChange={handleSort}
               >
                 <option value="">Par défaut</option>
                 <option value="name-asc">Nom : A - Z</option>
@@ -124,32 +234,33 @@ export default function ProductSection() {
               </select>
             </div>
 
+            {/* Reset */}
             <button
+              type="button"
               className="w-full text-main text-sm underline mt-6"
-              onClick={() => {
-                setFilters({ searchTerm: null, category: null });
-                setFilteredPlants(plants);
-              }}
+              onClick={resetFilters}
             >
               Réinitialiser les filtres
             </button>
           </aside>
 
+          {/* Products */}
           <div>
+            {/* Inventory Information */}
             <div className="flex justify-between items-center mb-6">
               <p className="font-body text-sm text-text/60">
                 Affichage de{" "}
                 <span className="font-semibold text-main">
-                  {plants.length} plantes
+                  {filteredPlants.length} plantes
                 </span>
               </p>
 
               <p className="font-body text-sm text-text/60">
-                {plants.filter((plant) => plant.quantity <= 5).length} stocks
-                critiques
+                {criticalStock} stocks critiques
               </p>
             </div>
 
+            {/* Loading / Error / Empty / Products */}
             {loading ? (
               <p className="text-center py-12 text-text/60">
                 Chargement des plantes...
@@ -160,24 +271,42 @@ export default function ProductSection() {
               <p className="text-center py-12 text-text/60">
                 Aucune plante disponible.
               </p>
+            ) : filteredPlants.length === 0 ? (
+              <p className="text-center py-12 text-text/60">
+                Aucune plante ne correspond à votre recherche.
+              </p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                 {currentItems.map((plant) => (
-                  <Card key={plant.id} plant={plant} />
+                  <Card
+                    key={plant.id}
+                    plant={plant}
+                    onModify={() => {
+                      setSelectedPlant(plant);
+                      setDisplayModal(true);
+                    }}
+                    onDelete={() => {
+                      deletePlant(plants, plant, setPlants);
+                    }}
+                  />
                 ))}
               </div>
             )}
 
-            {totalPages > 1 && (
+            {/* Pagination */}
+            {!loading && !error && totalPages > 1 && (
               <nav
                 aria-label="Pagination"
-                className="flex items-center justify-center gap-2 font-body text-text mt-10"
+                className="flex items-center justify-center gap-2
+                font-body text-text mt-10"
               >
                 <button
+                  type="button"
                   onClick={goToPrevPage}
                   disabled={currentPage === 1}
                   aria-label="Previous page"
-                  className="flex cursor-pointer h-10 items-center gap-1 rounded-full bg-main px-4 text-sm font-medium text-white
+                  className="flex cursor-pointer h-10 items-center gap-1
+                  rounded-full bg-main px-4 text-sm font-medium text-white
                   disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ArrowLeft size={18} />
@@ -191,11 +320,17 @@ export default function ProductSection() {
 
                     return (
                       <button
+                        type="button"
                         key={page}
                         onClick={() => goToPage(page)}
                         aria-current={isActive ? "page" : undefined}
-                        className={`h-8 min-w-8 cursor-pointer rounded-full px-3 text-sm font-medium transition
-                        ${isActive ? "bg-main text-white shadow" : "hover:bg-black/10"}`}
+                        className={`h-8 min-w-8 cursor-pointer rounded-full
+                        px-3 text-sm font-medium transition
+                        ${
+                          isActive
+                            ? "bg-main text-white shadow"
+                            : "hover:bg-black/10"
+                        }`}
                       >
                         {page}
                       </button>
@@ -204,10 +339,12 @@ export default function ProductSection() {
                 </div>
 
                 <button
+                  type="button"
                   onClick={goToNextPage}
                   disabled={currentPage === totalPages}
                   aria-label="Next page"
-                  className="flex cursor-pointer h-10 items-center gap-1 rounded-full bg-main px-4 text-sm font-medium text-white
+                  className="flex cursor-pointer h-10 items-center gap-1
+                  rounded-full bg-main px-4 text-sm font-medium text-white
                   disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next
@@ -218,11 +355,24 @@ export default function ProductSection() {
           </div>
         </div>
       </div>
+
+      {/* Add Plant Modal */}
+      {displayModal && (
+        <Modal
+          plant={selectedPlant}
+          categories={categories}
+          expositions={expositions}
+          watering={watering}
+          onClose={() => setDisplayModal(false)}
+          onSubmit={handleSave}
+        />
+      )}
     </section>
   );
 }
 
-function Card({ plant }) {
+// Plant Card
+function Card({ plant, onModify, onDelete }) {
   const isCritical = plant.quantity <= 5;
 
   return (
@@ -289,15 +439,20 @@ function Card({ plant }) {
 
         <div className="flex gap-2 mt-4">
           <button
+            type="button"
             className="flex-1 py-2 rounded-full
-            bg-main text-white text-sm hover:bg-dark transition-colors cursor-pointer"
+            bg-main text-white text-sm hover:bg-dark
+            transition-colors cursor-pointer"
+            onClick={onModify}
           >
             Modifier
           </button>
 
           <button
+            type="button"
             className="flex-1 py-2 rounded-full cursor-pointer
-            bg-red-100 text-red-700 text-sm hover:bg-red-200 transition-colors"
+            bg-red-100 text-red-700 text-sm hover:bg-red-200"
+            onClick={onDelete}
           >
             Supprimer
           </button>
