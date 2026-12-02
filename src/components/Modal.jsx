@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { validateFields, validateForm } from "../services/validation";
+import Swal from "sweetalert2";
 
 const inputClass =
   "w-full p-3 rounded-xl border border-main/30 bg-white font-body text-text outline-none focus:border-main placeholder:text-soft-gray";
@@ -10,6 +11,19 @@ const selectClass =
 const labelClass = "font-body text-sm font-medium text-text";
 
 const DISABLED = "bg-gray-100 text-gray-500 !cursor-not-allowed opacity-70";
+
+// Toast
+const Toast = Swal.mixin({
+  toast: true,
+  position: "bottom-end",
+  iconColor: "green",
+  customClass: {
+    popup: "colored-toast",
+  },
+  showConfirmButton: false,
+  timer: 1500,
+  timerProgressBar: true,
+});
 
 export default function Modal({
   plant = null,
@@ -34,6 +48,12 @@ export default function Modal({
 
     if (validateForm(formData)) {
       onSubmit(formData, plant);
+      (async () => {
+        await Toast.fire({
+          icon: "success",
+          title: "Success",
+        });
+      })();
     }
   }
 
@@ -120,11 +140,10 @@ export default function Modal({
             <select
               name="category"
               id="category"
-              className={`${selectClass} ${isEditing ? DISABLED : ""}`}
+              className={`${selectClass}`}
               onChange={validateFields}
               defaultValue={plant?.category ?? ""}
               required
-              disabled={isEditing}
             >
               <option value="" disabled>
                 Choisir une catégorie
