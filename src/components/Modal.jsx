@@ -1,23 +1,26 @@
 import { X } from "lucide-react";
-import usePlants from "../services/fetch";
 import { validateFields, validateForm } from "../services/validation";
 
 const inputClass =
   "w-full p-3 rounded-xl border border-main/30 bg-white font-body text-text outline-none focus:border-main placeholder:text-soft-gray";
+
+const selectClass =
+  "w-full p-3 rounded-xl border border-main/30 bg-white font-body text-text outline-none focus:border-main cursor-pointer";
+
 const labelClass = "font-body text-sm font-medium text-text";
 
-export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
-  // get options
-  const { plants } = usePlants();
-  const expositions = Array.from(
-    new Set(plants.map((plant) => plant.exposition)),
-  );
-  const categories = Array.from(new Set(plants.map((plant) => plant.category)));
-  const watering = Array.from(new Set(plants.map((plant) => plant.watering)));
-
+export default function Modal({
+  categories = [],
+  expositions = [],
+  watering = [],
+  onClose = () => {},
+  onSubmit = () => {},
+}) {
   function handleSubmit(e) {
     e.preventDefault();
+
     const formData = Object.fromEntries(new FormData(e.currentTarget));
+
     if (validateForm(formData)) {
       onSubmit(formData);
     }
@@ -41,6 +44,7 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
             <p className="mb-2 text-xs uppercase tracking-[0.2em] text-main">
               FloraDesk / Inventaire
             </p>
+
             <h2
               id="modal-title"
               className="font-title text-3xl font-bold text-text"
@@ -64,6 +68,7 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
             <label htmlFor="name" className={labelClass}>
               Nom
             </label>
+
             <input
               type="text"
               id="name"
@@ -71,6 +76,7 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
               placeholder="Ex : Monstera"
               className={inputClass}
               onChange={validateFields}
+              required
             />
           </div>
 
@@ -78,6 +84,7 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
             <label htmlFor="scientificName" className={labelClass}>
               Nom scientifique
             </label>
+
             <input
               type="text"
               id="scientificName"
@@ -85,6 +92,7 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
               placeholder="Ex : Monstera deliciosa"
               className={`${inputClass} italic`}
               onChange={validateFields}
+              required
             />
           </div>
 
@@ -92,19 +100,20 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
             <label htmlFor="category" className={labelClass}>
               Catégorie
             </label>
+
             <select
               name="category"
               id="category"
+              className={selectClass}
               onChange={validateFields}
-              className="w-full p-3 rounded-xl border border-main/30 bg-white font-body text-text outline-none focus:border-main cursor-pointer"
+              defaultValue=""
+              required
             >
-              {categories.map((category) => {
-                return (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                );
-              })}
+              {categories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -112,19 +121,20 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
             <label htmlFor="exposition" className={labelClass}>
               Exposition
             </label>
+
             <select
-              onChange={validateFields}
               name="exposition"
               id="exposition"
-              className="w-full p-3 rounded-xl border border-main/30 bg-white font-body text-text outline-none focus:border-main cursor-pointer"
+              className={selectClass}
+              onChange={validateFields}
+              defaultValue=""
+              required
             >
-              {expositions.map((exposition) => {
-                return (
-                  <option key={exposition} value={exposition}>
-                    {exposition}
-                  </option>
-                );
-              })}
+              {expositions.map((exposition) => (
+                <option key={exposition} value={exposition}>
+                  {exposition}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -132,19 +142,20 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
             <label htmlFor="watering" className={labelClass}>
               Arrosage
             </label>
+
             <select
               name="watering"
               id="watering"
+              className={selectClass}
               onChange={validateFields}
-              className="w-full p-3 rounded-xl border border-main/30 bg-white font-body text-text outline-none focus:border-main cursor-pointer"
+              defaultValue=""
+              required
             >
-              {watering.map((water) => {
-                return (
-                  <option key={water} value={water}>
-                    {water}
-                  </option>
-                );
-              })}
+              {watering.map((water) => (
+                <option key={water} value={water}>
+                  {water}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -152,13 +163,17 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
             <label htmlFor="quantity" className={labelClass}>
               Quantité en stock
             </label>
+
             <input
-              onChange={validateFields}
               type="number"
               min="0"
+              step="1"
               id="quantity"
               name="quantity"
+              placeholder="Ex : 25"
               className={inputClass}
+              onChange={validateFields}
+              required
             />
           </div>
 
@@ -166,28 +181,32 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
             <label htmlFor="price" className={labelClass}>
               Prix unitaire (DH)
             </label>
+
             <input
               type="number"
               min="0"
-              onChange={validateFields}
               step="0.01"
               id="price"
               name="price"
+              placeholder="Ex : 49.50"
               className={inputClass}
+              onChange={validateFields}
+              required
             />
           </div>
 
           <div className="flex flex-col gap-2 sm:col-span-2">
             <label htmlFor="image" className={labelClass}>
-              Image (URL) -- Optionel
+              Image (URL) — Optionnel
             </label>
+
             <input
-              type="text"
-              onChange={validateFields}
+              type="url"
               id="image"
               name="image"
               placeholder="https://..."
               className={inputClass}
+              onChange={validateFields}
             />
           </div>
         </div>
@@ -200,6 +219,7 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
           >
             Annuler
           </button>
+
           <button
             type="submit"
             className="rounded-full bg-main px-6 py-3 font-body text-sm font-medium text-white hover:bg-dark"

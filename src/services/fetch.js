@@ -26,5 +26,5 @@ export default function usePlants() {
     getPlants();
   }, []);
 
-  return { plants, loading, error };
+  return { plants, loading, error, setPlants };
 }
