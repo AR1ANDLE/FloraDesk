@@ -11,7 +11,7 @@ import { WEATHER_QUOTES } from "../services/weather";
 
 export default function WeatherSection() {
   const { cities } = useCities();
-  const [city, setCity] = useState("Rabat");
+  const [city, setCity] = useState(localStorage.getItem("city") || "");
   const [weather, setWeather] = useState(null);
   const [error, setError] = useState(null);
 
@@ -68,7 +68,10 @@ function WeatherWidget({ city, onCityChange, names, weather, error }) {
     const match = names.find(
       (n) => n.toLowerCase() === value.trim().toLowerCase(),
     );
-    if (match) onCityChange(match);
+    if (match) {
+      onCityChange(match);
+      localStorage.setItem("city", match);
+    }
   }
 
   return (
