@@ -4,10 +4,12 @@ import usePagination from "../helpers/navigation";
 import { filterPlants } from "../services/filter";
 import { useEffect, useState } from "react";
 import { sort } from "../services/sort";
+import Modal from "./Modal";
 
 const ITEMS_PER_PAGE = 15;
 
 export default function ProductSection() {
+  const [displayModal, setDisplayModal] = useState(false);
   const { plants, loading, error } = usePlants();
   const [filteredPlants, setFilteredPlants] = useState(plants);
   const [filters, setFilters] = useState({
@@ -50,6 +52,9 @@ export default function ProductSection() {
           <button
             className="bg-main text-white px-6 py-3 rounded-full
             hover:bg-dark transition-colors w-fit cursor-pointer"
+            onClick={() => {
+              setDisplayModal(true);
+            }}
           >
             + Ajouter une plante
           </button>
@@ -218,6 +223,7 @@ export default function ProductSection() {
           </div>
         </div>
       </div>
+      {displayModal && <Modal onClose={() => setDisplayModal(false)}></Modal>}
     </section>
   );
 }
