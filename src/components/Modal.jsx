@@ -1,13 +1,23 @@
 import { X } from "lucide-react";
+import usePlants from "../services/fetch";
+import { validateFields } from "../services/validation";
 
 const inputClass =
   "w-full p-3 rounded-xl border border-main/30 bg-white font-body text-text outline-none focus:border-main placeholder:text-soft-gray";
 const labelClass = "font-body text-sm font-medium text-text";
 
 export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
+  // get options
+  const { plants } = usePlants();
+  const expositions = Array.from(
+    new Set(plants.map((plant) => plant.exposition)),
+  );
+  const categories = Array.from(new Set(plants.map((plant) => plant.category)));
+  const watering = Array.from(new Set(plants.map((plant) => plant.watering)));
+
   function handleSubmit(e) {
     e.preventDefault();
-    onSubmit(Object.fromEntries(new FormData(e.currentTarget)));
+    onSubmit(e, Object.fromEntries(new FormData(e.currentTarget)));
   }
 
   return (
@@ -55,9 +65,9 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
               type="text"
               id="name"
               name="name"
-              data-id="name"
               placeholder="Ex : Monstera"
               className={inputClass}
+              onChange={validateFields}
             />
           </div>
 
@@ -71,6 +81,7 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
               name="scientificName"
               placeholder="Ex : Monstera deliciosa"
               className={`${inputClass} italic`}
+              onChange={validateFields}
             />
           </div>
 
@@ -78,36 +89,60 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
             <label htmlFor="category" className={labelClass}>
               Catégorie
             </label>
-            <input
-              type="text"
-              id="category"
+            <select
               name="category"
-              className={inputClass}
-            />
+              id="category"
+              onChange={validateFields}
+              className="w-full p-3 rounded-xl border border-main/30 bg-white font-body text-text outline-none focus:border-main cursor-pointer"
+            >
+              {categories.map((category) => {
+                return (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                );
+              })}
+            </select>
           </div>
 
           <div className="flex flex-col gap-2">
             <label htmlFor="exposition" className={labelClass}>
               Exposition
             </label>
-            <input
-              type="text"
-              id="exposition"
+            <select
+              onChange={validateFields}
               name="exposition"
-              className={inputClass}
-            />
+              id="exposition"
+              className="w-full p-3 rounded-xl border border-main/30 bg-white font-body text-text outline-none focus:border-main cursor-pointer"
+            >
+              {expositions.map((exposition) => {
+                return (
+                  <option key={exposition} value={exposition}>
+                    {exposition}
+                  </option>
+                );
+              })}
+            </select>
           </div>
 
           <div className="flex flex-col gap-2 sm:col-span-2">
             <label htmlFor="watering" className={labelClass}>
               Arrosage
             </label>
-            <input
-              type="text"
-              id="watering"
+            <select
               name="watering"
-              className={inputClass}
-            />
+              id="watering"
+              onChange={validateFields}
+              className="w-full p-3 rounded-xl border border-main/30 bg-white font-body text-text outline-none focus:border-main cursor-pointer"
+            >
+              {watering.map((water) => {
+                return (
+                  <option key={water} value={water}>
+                    {water}
+                  </option>
+                );
+              })}
+            </select>
           </div>
 
           <div className="flex flex-col gap-2">
@@ -115,6 +150,7 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
               Quantité en stock
             </label>
             <input
+              onChange={validateFields}
               type="number"
               min="0"
               id="quantity"
@@ -130,6 +166,7 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
             <input
               type="number"
               min="0"
+              onChange={validateFields}
               step="0.01"
               id="price"
               name="price"
@@ -143,6 +180,7 @@ export default function Modal({ onClose = () => {}, onSubmit = () => {} }) {
             </label>
             <input
               type="text"
+              onChange={validateFields}
               id="image"
               name="image"
               placeholder="https://..."
