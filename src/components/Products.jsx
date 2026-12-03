@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import defaultImage from "../assets/images.jpeg";
 
 import usePagination from "../helpers/navigation";
 import { filterPlants } from "../services/filter";
@@ -8,18 +9,25 @@ import addPlant from "../services/add";
 
 import Modal from "./Modal";
 import deletePlant from "../services/delete";
+import modifyPlant from "../services/modify";
 
 const ITEMS_PER_PAGE = 9;
 
 export default function ProductSection({
   plants = [],
   setPlants,
+  setLoading,
   loading,
   error,
+  getPlants,
 }) {
   // MOdal stats to switch between adding and editing
   const [selectedPlant, setSelectedPlant] = useState(null);
   const [displayModal, setDisplayModal] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [expositions, setExpositions] = useState([]);
+  const [watering, setWatering] = useState([]);
+  const [criticalStock, setCriticalStock] = useState(null);
 
   const [filters, setFilters] = useState({
     searchTerm: "",
@@ -29,13 +37,15 @@ export default function ProductSection({
   const [sortBy, setSortBy] = useState("");
 
   // Get unique options from the inventory
-  const categories = Array.from(new Set(plants.map((plant) => plant.category)));
 
-  const expositions = Array.from(
-    new Set(plants.map((plant) => plant.exposition)),
-  );
-
-  const watering = Array.from(new Set(plants.map((plant) => plant.watering)));
+  useEffect(() => {
+    setCategories(Array.from(new Set(plants.map((plant) => plant.category))));
+    setExpositions(
+      Array.from(new Set(plants.map((plant) => plant.exposition))),
+    );
+    setWatering(Array.from(new Set(plants.map((plant) => plant.watering))));
+    setCriticalStock(plants.filter((plant) => plant.quantity <= 5).length);
+  }, [plants]);
 
   // Filter plants
   const filteredResults = filterPlants(plants, filters);
@@ -56,22 +66,23 @@ export default function ProductSection({
   } = usePagination(filteredPlants, ITEMS_PER_PAGE);
 
   // Handle adding or modifying a new plant
-  function handleSave(formData, existingPlant) {
+  async function handleSave(formData, existingPlant) {
+    setLoading(true);
     if (existingPlant) {
-      setPlants((prev) =>
-        prev.map((plant) =>
-          plant.id === existingPlant.id
-            ? {
-                ...plant,
-                ...formData,
-                quantity: Number(formData.quantity),
-                price: Number(formData.price),
-              }
-            : plant,
-        ),
-      );
+      setPlants(async () => {
+        await modifyPlant({
+          ...existingPlant,
+          ...formData,
+          quantity: Number(formData.quantity),
+          price: Number(formData.price),
+        });
+        return await getPlants();
+      });
     } else {
-      setPlants((prev) => addPlant(prev, formData));
+      setPlants(async () => {
+        await addPlant(formData);
+        return await getPlants();
+      });
     }
 
     setFilters({
@@ -122,8 +133,6 @@ export default function ProductSection({
     setSortBy("");
     goToPage(1);
   }
-
-  const criticalStock = plants.filter((plant) => plant.quantity <= 5).length;
 
   return (
     <section className="w-full py-16 bg-background" id="products">
@@ -286,7 +295,7 @@ export default function ProductSection({
                       setDisplayModal(true);
                     }}
                     onDelete={() => {
-                      deletePlant(plants, plant, setPlants);
+                      deletePlant(plant, setPlants);
                     }}
                   />
                 ))}
@@ -383,7 +392,7 @@ function Card({ plant, onModify, onDelete }) {
     >
       <div className="relative w-full h-52 overflow-hidden rounded-xl">
         <img
-          src={plant.image}
+          src={plant.image ? plant.image : defaultImage}
           alt={plant.name}
           className="w-full h-full object-cover
           group-hover:scale-105 transition-transform duration-500"
