@@ -1,4 +1,6 @@
-export default function addPlant(plants, formData) {
+import { getDB, DB_STORE_NAME } from "../helpers/db";
+
+export default async function addPlant(formData) {
   const newPlant = {
     ...formData,
     id: crypto.randomUUID(),
@@ -6,5 +8,6 @@ export default function addPlant(plants, formData) {
     price: Number(formData.price),
   };
 
-  return [...plants, newPlant];
+  const db = await getDB();
+  await db.put(DB_STORE_NAME, newPlant);
 }
