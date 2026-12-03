@@ -1,10 +1,12 @@
 import { toProduct } from "../helpers/navigation";
+import heroImage from "../assets/hero.png";
+
 export default function Hero() {
   return (
     <section className="flex w-full justify-center px-4 py-4 sm:px-0 sm:py-6">
       <div className="relative isolate h-80 w-full overflow-hidden rounded-2xl sm:h-100 sm:w-11/12">
         <img
-          src="/src/assets/hero.png"
+          src={heroImage}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
