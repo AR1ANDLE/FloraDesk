@@ -44,7 +44,7 @@ export default function WeatherSection() {
 
   return (
     <section
-      className="w-full flex justify-between items-center px-14 h-100 gap-5"
+      className="grid w-full grid-cols-1 gap-4 px-4 py-5 sm:px-8 md:grid-cols-[1.2fr_1fr] md:px-14"
       id="weather"
     >
       <WeatherWidget
@@ -75,25 +75,25 @@ function WeatherWidget({ city, onCityChange, names, weather, error }) {
   }
 
   return (
-    <div className="w-8/12 h-11/12 bg-white rounded-2xl relative isolate overflow-hidden">
+    <div className="relative isolate min-h-72 overflow-hidden rounded-2xl bg-white md:min-h-0">
       <img
         src={heroImg}
-        className="absolute inset-0 w-full h-full object-cover blur-[2px] scale-150"
+        className="absolute inset-0 h-full w-full object-cover"
         alt=""
       />
       <div className="absolute inset-0 bg-black/40" />
 
-      <div className="relative z-10 flex flex-col justify-center items-start h-full px-8 sm:px-14 gap-4">
+      <div className="relative z-10 flex min-h-72 flex-col items-start justify-center gap-4 px-5 py-8 sm:px-10 md:min-h-0 md:h-full">
         {error && <p className="text-white">{error}</p>}
         {weather && (
-          <div className="text-white flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 pr-14 text-white">
             <img
               src={getWeatherIcon(weather.img)}
               alt=""
-              className="absolute top-0 left-75"
+              className="absolute right-4 top-4 w-14 sm:w-20"
             />
-            <span className="text-6xl font-title">{weather.temp}°C</span>
-            <span className="text-xl font-body">{weather.condition}</span>
+            <span className="font-title text-5xl sm:text-6xl">{weather.temp}°C</span>
+            <span className="font-body text-lg sm:text-xl">{weather.condition}</span>
           </div>
         )}
         <input
@@ -119,11 +119,11 @@ function WeatherQuote({ condition = "Unknown" }) {
   const quote = WEATHER_QUOTES[condition] ?? WEATHER_QUOTES.Unknown;
 
   return (
-    <div className="bg-white h-11/12 w-full rounded-2xl flex flex-col px-5 py-10 gap-2">
-      <h3 className="text-main font-body font-bold">MÉTÉO & CONSEILS ─────</h3>
-      <h2 className="text-text font-title text-4xl/11 w-8/12">{quote.title}</h2>
-      <p className="text-text font-body text-xl w-8/12 py-3">{quote.text}</p>
-      <span className="py-2 bg-light-gray px-1 rounded-full w-6/12 flex items-center justify-center">
+    <div className="flex min-h-64 w-full flex-col gap-2 rounded-2xl bg-white px-5 py-7 sm:px-8 md:min-h-0 md:py-10">
+      <h3 className="font-body font-bold text-main">MÉTÉO & CONSEILS ─────</h3>
+      <h2 className="font-title text-3xl/9 text-text sm:text-4xl/11">{quote.title}</h2>
+      <p className="py-2 font-body text-lg text-text sm:text-xl">{quote.text}</p>
+      <span className="flex w-fit max-w-full items-center justify-center rounded-full bg-light-gray px-3 py-2 text-center">
         {quote.advice}
       </span>
     </div>
