@@ -2,7 +2,7 @@ import { openDB } from "idb";
 
 const DB_NAME = "FloraDesk";
 const DB_VERSION = 1;
-const DB_STORE_NAME = "plants";
+export const DB_STORE_NAME = "plants";
 
 let dbpromise;
 
