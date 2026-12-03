@@ -15,13 +15,16 @@ export default function App() {
       <Hero></Hero>
       {!loading && <Seperator plants={plants} />}
       <Weather></Weather>
-      <ProductSection
-        plants={plants}
-        setPlants={setPlants}
-        getPlants={getPlants}
-        loading={loading}
-        error={error}
-      />
+      {!loading && (
+        <ProductSection
+          plants={plants}
+          setPlants={setPlants}
+          getPlants={getPlants}
+          loading={loading}
+          setLoading={setLoading}
+          error={error}
+        />
+      )}
     </>
   );
 }

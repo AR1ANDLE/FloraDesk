@@ -16,9 +16,10 @@ const ITEMS_PER_PAGE = 9;
 export default function ProductSection({
   plants = [],
   setPlants,
+  setLoading,
   loading,
   error,
-  setLoading,
+  getPlants,
 }) {
   // MOdal stats to switch between adding and editing
   const [selectedPlant, setSelectedPlant] = useState(null);
@@ -66,17 +67,22 @@ export default function ProductSection({
 
   // Handle adding or modifying a new plant
   async function handleSave(formData, existingPlant) {
+    setLoading(true);
     if (existingPlant) {
-      const updated = await modifyPlant({
-        ...existingPlant,
-        ...formData,
-        quantity: Number(formData.quantity),
-        price: Number(formData.price),
+      setPlants(async () => {
+        await modifyPlant({
+          ...existingPlant,
+          ...formData,
+          quantity: Number(formData.quantity),
+          price: Number(formData.price),
+        });
+        return await getPlants();
       });
-      setPlants((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
     } else {
-      const plant = await addPlant(formData);
-      setPlants((prev) => [...prev, plant]);
+      setPlants(async () => {
+        await addPlant(formData);
+        return await getPlants();
+      });
     }
 
     setFilters({
