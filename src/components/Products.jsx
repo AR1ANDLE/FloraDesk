@@ -297,7 +297,7 @@ export default function ProductSection({
                       setDisplayModal(true);
                     }}
                     onDelete={() => {
-                      deletePlant(plants, plant, setPlants);
+                      deletePlant(plant, setPlants);
                     }}
                   />
                 ))}
