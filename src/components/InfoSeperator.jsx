@@ -1,13 +1,17 @@
 import { Sprout, Box, FileDatabase } from "lucide-react";
 
 export default function Seperator({ plants = [], loading }) {
-  const totalQuantity =
-    !loading && plants?.reduce((acc, plant) => acc + plant.quantity, 0);
+  if (loading) return <h1>Loading...</h1>;
 
-  const totalValue =
-    !loading &&
-    plants?.reduce((acc, plant) => acc + plant.quantity * plant.price, 0);
+  const totalQuantity = plants?.reduce(
+    (acc, plant) => acc + plant?.quantity,
+    0,
+  );
 
+  const totalValue = plants?.reduce(
+    (acc, plant) => acc + plant?.quantity * plant?.price,
+    0,
+  );
   return (
     !loading && (
       <div className="w-full h-30 px-14 flex items-center justify-evenly gap-2">

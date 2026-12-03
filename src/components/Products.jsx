@@ -9,6 +9,7 @@ import addPlant from "../services/add";
 
 import Modal from "./Modal";
 import deletePlant from "../services/delete";
+import modifyPlant from "../services/modify";
 
 const ITEMS_PER_PAGE = 9;
 
@@ -17,7 +18,6 @@ export default function ProductSection({
   setPlants,
   loading,
   error,
-  getPlants,
   setLoading,
 }) {
   // MOdal stats to switch between adding and editing
@@ -65,26 +65,18 @@ export default function ProductSection({
   } = usePagination(filteredPlants, ITEMS_PER_PAGE);
 
   // Handle adding or modifying a new plant
-  function handleSave(formData, existingPlant) {
-    setLoading(true);
+  async function handleSave(formData, existingPlant) {
     if (existingPlant) {
-      setPlants((prev) =>
-        prev.map((plant) =>
-          plant.id === existingPlant.id
-            ? {
-                ...plant,
-                ...formData,
-                quantity: Number(formData.quantity),
-                price: Number(formData.price),
-              }
-            : plant,
-        ),
-      );
-    } else {
-      setPlants(async () => {
-        await addPlant(formData);
-        return await getPlants();
+      const updated = await modifyPlant({
+        ...existingPlant,
+        ...formData,
+        quantity: Number(formData.quantity),
+        price: Number(formData.price),
       });
+      setPlants((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+    } else {
+      const plant = await addPlant(formData);
+      setPlants((prev) => [...prev, plant]);
     }
 
     setFilters({
