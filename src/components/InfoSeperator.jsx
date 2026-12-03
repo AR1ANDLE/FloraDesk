@@ -14,7 +14,7 @@ export default function Seperator({ plants = [], loading }) {
   );
   return (
     !loading && (
-      <div className="w-full h-30 px-14 flex items-center justify-evenly gap-2">
+      <div className="grid w-full grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-2 sm:px-8 md:grid-cols-3 md:px-14">
         <Card icon={<Sprout className="icon" />}>
           <h3 className="text-gray font-title text-md">Reference Total</h3>
           <p className="text-2xl font-title font-bold">{plants.length}</p>
@@ -40,7 +40,7 @@ export default function Seperator({ plants = [], loading }) {
 
 function Card({ icon, children }) {
   return (
-    <div className="w-md bg-white h-9/12 rounded-lg flex items-center gap-4 px-4">
+    <div className="flex min-w-0 items-center gap-4 rounded-lg bg-white px-4 py-3">
       <div className="w-12 h-12 rounded-full bg-dark flex items-center justify-center">
         {icon}
       </div>

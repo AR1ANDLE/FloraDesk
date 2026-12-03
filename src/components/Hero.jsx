@@ -1,17 +1,19 @@
 import { toProduct } from "../helpers/navigation";
+import heroImage from "../assets/hero.png";
+
 export default function Hero() {
   return (
-    <section className="w-full flex justify-center py-6">
-      <div className="relative isolate w-11/12 h-100 rounded-2xl overflow-hidden">
+    <section className="flex w-full justify-center px-4 py-4 sm:px-0 sm:py-6">
+      <div className="relative isolate h-80 w-full overflow-hidden rounded-2xl sm:h-100 sm:w-11/12">
         <img
-          src="/src/assets/hero.png"
+          src={heroImage}
           alt=""
-          className="absolute inset-0 w-full h-full object-cover blur-[2px] scale-105"
+          className="absolute inset-0 h-full w-full object-cover"
         />
 
         <div className="absolute inset-0 bg-black/40" />
 
-        <div className="relative z-10 flex flex-col justify-center items-start h-full px-8 sm:px-14">
+        <div className="relative z-10 flex h-full flex-col items-start justify-center px-5 sm:px-14">
           <p className="text-xs sm:text-sm font-semibold tracking-[0.2em] text-white/80 uppercase">
             FloraDesk / Gestion de pépinière
           </p>
@@ -27,7 +29,7 @@ export default function Hero() {
           </p>
 
           <button
-            className="mt-7 px-6 py-3 rounded-full bg-dark text-white font-medium hover:bg-dark-hover transition-colors cursor-pointer"
+            className="mt-7 cursor-pointer rounded-full bg-dark px-6 py-3 font-medium text-white hover:bg-dark-hover"
             onClick={toProduct}
           >
             Explorer les Produits →

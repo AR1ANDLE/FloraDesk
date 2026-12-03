@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import defaultImage from "../assets/images.jpeg";
 
@@ -24,11 +24,6 @@ export default function ProductSection({
   // MOdal stats to switch between adding and editing
   const [selectedPlant, setSelectedPlant] = useState(null);
   const [displayModal, setDisplayModal] = useState(false);
-  const [categories, setCategories] = useState([]);
-  const [expositions, setExpositions] = useState([]);
-  const [watering, setWatering] = useState([]);
-  const [criticalStock, setCriticalStock] = useState(null);
-
   const [filters, setFilters] = useState({
     searchTerm: "",
     category: null,
@@ -36,16 +31,12 @@ export default function ProductSection({
 
   const [sortBy, setSortBy] = useState("");
 
-  // Get unique options from the inventory
-
-  useEffect(() => {
-    setCategories(Array.from(new Set(plants.map((plant) => plant.category))));
-    setExpositions(
-      Array.from(new Set(plants.map((plant) => plant.exposition))),
-    );
-    setWatering(Array.from(new Set(plants.map((plant) => plant.watering))));
-    setCriticalStock(plants.filter((plant) => plant.quantity <= 5).length);
-  }, [plants]);
+  const categories = Array.from(new Set(plants.map((plant) => plant.category)));
+  const expositions = Array.from(
+    new Set(plants.map((plant) => plant.exposition)),
+  );
+  const watering = Array.from(new Set(plants.map((plant) => plant.watering)));
+  const criticalStock = plants.filter((plant) => plant.quantity <= 5).length;
 
   // Filter plants
   const filteredResults = filterPlants(plants, filters);
@@ -135,7 +126,7 @@ export default function ProductSection({
   }
 
   return (
-    <section className="w-full py-16 bg-background" id="products">
+    <section className="w-full bg-background py-10 sm:py-16" id="products">
       <div className="w-11/12 mx-auto">
         {/* Section Header */}
         <header className="flex flex-col md:flex-row justify-between md:items-end gap-5 mb-10">
@@ -144,7 +135,7 @@ export default function ProductSection({
               FloraDesk / Inventaire
             </p>
 
-            <h2 className="font-title text-4xl md:text-5xl text-text">
+            <h2 className="font-title text-3xl text-text sm:text-4xl md:text-5xl">
               Notre collection
             </h2>
 
@@ -155,8 +146,8 @@ export default function ProductSection({
 
           <button
             type="button"
-            className="bg-main text-white px-6 py-3 rounded-full
-            hover:bg-dark transition-colors w-fit cursor-pointer"
+            className="w-fit rounded-full bg-main px-6 py-3 text-white
+            hover:bg-dark"
             onClick={() => setDisplayModal(true)}
           >
             + Ajouter une plante
@@ -166,7 +157,7 @@ export default function ProductSection({
         {/* Main Content */}
         <div className="grid grid-cols-1 lg:grid-cols-[250px_1fr] gap-8">
           {/* Filters Sidebar */}
-          <aside className="h-fit bg-white rounded-2xl p-6 border border-main/20">
+          <aside className="h-fit rounded-2xl border border-main/20 bg-white p-4 sm:p-6">
             <h3 className="font-title text-3xl font-bold text-main mb-6">
               Recherche
             </h3>
@@ -186,7 +177,7 @@ export default function ProductSection({
                 value={filters.searchTerm}
                 placeholder="Rechercher..."
                 className="w-full p-3 rounded-xl border border-main/30
-                outline-none focus:border-main transition-colors"
+                outline-none focus:border-main"
                 onChange={handleSearch}
               />
             </div>
@@ -256,7 +247,7 @@ export default function ProductSection({
           {/* Products */}
           <div>
             {/* Inventory Information */}
-            <div className="flex justify-between items-center mb-6">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
               <p className="font-body text-sm text-text/60">
                 Affichage de{" "}
                 <span className="font-semibold text-main">
@@ -306,7 +297,7 @@ export default function ProductSection({
             {!loading && !error && totalPages > 1 && (
               <nav
                 aria-label="Pagination"
-                className="flex items-center justify-center gap-2
+                className="flex flex-wrap items-center justify-center gap-2
                 font-body text-text mt-10"
               >
                 <button
@@ -314,15 +305,15 @@ export default function ProductSection({
                   onClick={goToPrevPage}
                   disabled={currentPage === 1}
                   aria-label="Previous page"
-                  className="flex cursor-pointer h-10 items-center gap-1
+                  className="flex h-10 cursor-pointer items-center gap-1
                   rounded-full bg-main px-4 text-sm font-medium text-white
                   disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ArrowLeft size={18} />
-                  Previous
+                  <span className="hidden sm:inline">Previous</span>
                 </button>
 
-                <div className="flex items-center gap-1 rounded-full bg-black/5 p-1">
+                <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-black/5 p-1">
                   {Array.from({ length: totalPages }, (_, i) => {
                     const page = i + 1;
                     const isActive = page === currentPage;
@@ -334,10 +325,10 @@ export default function ProductSection({
                         onClick={() => goToPage(page)}
                         aria-current={isActive ? "page" : undefined}
                         className={`h-8 min-w-8 cursor-pointer rounded-full
-                        px-3 text-sm font-medium transition
+                        px-3 text-sm font-medium
                         ${
                           isActive
-                            ? "bg-main text-white shadow"
+                            ? "bg-main text-white"
                             : "hover:bg-black/10"
                         }`}
                       >
@@ -352,11 +343,11 @@ export default function ProductSection({
                   onClick={goToNextPage}
                   disabled={currentPage === totalPages}
                   aria-label="Next page"
-                  className="flex cursor-pointer h-10 items-center gap-1
+                  className="flex h-10 cursor-pointer items-center gap-1
                   rounded-full bg-main px-4 text-sm font-medium text-white
                   disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Next
+                  <span className="hidden sm:inline">Next</span>
                   <ArrowRight size={18} />
                 </button>
               </nav>
@@ -386,16 +377,13 @@ function Card({ plant, onModify, onDelete }) {
 
   return (
     <article
-      className="group bg-white rounded-2xl p-3
-      border border-main/20 hover:border-main/60
-      hover:shadow-lg transition-all duration-300"
+      className="rounded-2xl border border-main/20 bg-white p-3"
     >
-      <div className="relative w-full h-52 overflow-hidden rounded-xl">
+      <div className="relative h-48 w-full overflow-hidden rounded-xl sm:h-52">
         <img
           src={plant.image ? plant.image : defaultImage}
           alt={plant.name}
-          className="w-full h-full object-cover
-          group-hover:scale-105 transition-transform duration-500"
+          className="h-full w-full object-cover"
         />
 
         {isCritical && (
@@ -409,8 +397,8 @@ function Card({ plant, onModify, onDelete }) {
       </div>
 
       <div className="py-3">
-        <div className="flex justify-between items-start gap-2 mb-3">
-          <h3 className="font-title text-2xl font-bold text-text">
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+          <h3 className="min-w-0 break-words font-title text-xl font-bold text-text sm:text-2xl">
             {plant.name}
           </h3>
 
@@ -451,7 +439,7 @@ function Card({ plant, onModify, onDelete }) {
             type="button"
             className="flex-1 py-2 rounded-full
             bg-main text-white text-sm hover:bg-dark
-            transition-colors cursor-pointer"
+            cursor-pointer"
             onClick={onModify}
           >
             Modifier
