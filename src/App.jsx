@@ -6,20 +6,25 @@ import ProductSection from "./components/Products";
 import usePlants from "./services/fetch";
 
 export default function App() {
-  const { plants, setPlants, loading, error } = usePlants();
+  const { plants, setPlants, loading, setLoading, error, getPlants } =
+    usePlants();
 
   return (
     <>
       <Header></Header>
       <Hero></Hero>
-      <Seperator plants={plants} />
+      {!loading && <Seperator plants={plants} />}
       <Weather></Weather>
-      <ProductSection
-        plants={plants}
-        setPlants={setPlants}
-        loading={loading}
-        error={error}
-      />
+      {!loading && (
+        <ProductSection
+          plants={plants}
+          setPlants={setPlants}
+          getPlants={getPlants}
+          loading={loading}
+          setLoading={setLoading}
+          error={error}
+        />
+      )}
     </>
   );
 }
