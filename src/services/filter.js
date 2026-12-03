@@ -1,14 +1,14 @@
-export function filterPlants(plants, { searchTerm, categorie }) {
-  if (categorie === "All") categorie = false;
+export function filterPlants(plants, { searchTerm, category }) {
+  if (category === "All") category = false;
   if (!searchTerm) {
     return plants.filter((plant) => {
-      return categorie ? plant.categorie === categorie : true;
+      return category ? plant.category === category : true;
     });
   }
   return plants.filter((plant) => {
     return (
       plant.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
-      (categorie ? plant.categorie === categorie : true)
+      (category ? plant.category === category : true)
     );
   });
 }
