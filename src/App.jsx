@@ -3,6 +3,7 @@ import Hero from "./components/Hero";
 import Seperator from "./components/InfoSeperator";
 import Weather from "./components/Weather";
 import ProductSection from "./components/Products";
+import Footer from "./components/Footer";
 import usePlants from "./services/fetch";
 
 export default function App() {
@@ -25,6 +26,7 @@ export default function App() {
           error={error}
         />
       )}
+      <Footer></Footer>
     </>
   );
 }
