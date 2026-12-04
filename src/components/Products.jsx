@@ -11,6 +11,8 @@ import Modal from "./Modal";
 import deletePlant from "../services/delete";
 import modifyPlant from "../services/modify";
 
+import { exportCSV } from "../services/export";
+
 const ITEMS_PER_PAGE = 9;
 
 export default function ProductSection({
@@ -143,15 +145,25 @@ export default function ProductSection({
               Découvrez et gérez les plantes de votre pépinière.
             </p>
           </div>
+          <div className="flex gap-4">
+            <button
+              type="button"
+              className="border border-main text-main px-6 py-3 rounded-full
+  hover:bg-light transition-colors w-fit cursor-pointer"
+              onClick={exportCSV}
+            >
+              Exporter en CSV
+            </button>
 
-          <button
-            type="button"
-            className="w-fit rounded-full bg-main px-6 py-3 text-white
+            <button
+              type="button"
+              className="w-fit rounded-full bg-main px-6 py-3 text-white
             hover:bg-dark"
-            onClick={() => setDisplayModal(true)}
-          >
-            + Ajouter une plante
-          </button>
+              onClick={() => setDisplayModal(true)}
+            >
+              + Ajouter une plante
+            </button>
+          </div>
         </header>
 
         {/* Main Content */}
@@ -327,9 +339,7 @@ export default function ProductSection({
                         className={`h-8 min-w-8 cursor-pointer rounded-full
                         px-3 text-sm font-medium
                         ${
-                          isActive
-                            ? "bg-main text-white"
-                            : "hover:bg-black/10"
+                          isActive ? "bg-main text-white" : "hover:bg-black/10"
                         }`}
                       >
                         {page}
@@ -376,9 +386,7 @@ function Card({ plant, onModify, onDelete }) {
   const isCritical = plant.quantity <= 5;
 
   return (
-    <article
-      className="rounded-2xl border border-main/20 bg-white p-3"
-    >
+    <article className="rounded-2xl border border-main/20 bg-white p-3">
       <div className="relative h-48 w-full overflow-hidden rounded-xl sm:h-52">
         <img
           src={plant.image ? plant.image : defaultImage}
