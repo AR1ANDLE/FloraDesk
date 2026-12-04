@@ -14,7 +14,7 @@ Application web responsive pour gérer l'inventaire d'une pépinière, suivre le
 
 **Projet :** Soutenance croisée N°1 — A1 — YouCode 2026–2027  
 **Période :** 30 novembre – 4 décembre 2026  
-**Démo :** [`Live Preview`](http://www.floradesk.ma.s3-website.eu-north-1.amazonaws.com/) .
+**Démo :** [`Live Preview`](https://dks5m8vpz8x3h.cloudfront.net/) .
 **Suivi du projet :** [`Tableau Jira`](https://elmoutaouakkilabdelmoughit.atlassian.net/?continue=https%3A%2F%2Felmoutaouakkilabdelmoughit.atlassian.net%2Fwelcome%2Fsoftware%3FprojectId%3D10072&atlOrigin=eyJpIjoiM2NmMDc1MTQyZDBlNDkyNDllY2Y3MDY4NzUzYWVlMzMiLCJwIjoiamlyYS1zb2Z0d2FyZSJ9)
 
 ---
